@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarPlay / Android Auto MMI Software Update | BimmerTech</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: #f5f5f5;
+            color: #212121;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 16px;
+        }
+
+        #software-download {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px 24px;
+            box-shadow: 2px 3px 10px rgba(0,0,0,0.12);
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            box-shadow: inset 2px 3px 5px rgba(0,0,0,0.25), 2px 3px 5px rgba(0,0,0,0.25);
+            border: 1px solid #fff;
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        h1 { font-size: 38px; line-height: 1.2; font-weight: 300; }
+        h1 .bold { font-size: 32px; font-weight: 700; display: block; }
+
+        .form-group { margin-bottom: 16px; }
+
+        label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; color: #555; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        input[type="text"]:focus { border-color: #1CA3C2; }
+        input[type="text"]:disabled { background: #f2f2f2; cursor: not-allowed; color: #999; }
+
+        .field-error { color: #d32f2f; font-size: 12px; margin-top: 4px; display: none; }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button[type="submit"] {
+            background: linear-gradient(180deg, #1CA3C2 0%, #246574 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 32px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+
+        button[type="submit"]:hover { opacity: .9; }
+        button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
+
+        .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            border: 1px solid #aaa;
+            color: #aaa;
+            font-size: 13px;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip-icon .tooltip-text {
+            display: none;
+            position: absolute;
+            right: calc(100% + 10px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 220px;
+            background: #333;
+            color: #fff;
+            font-size: 12px;
+            line-height: 1.5;
+            padding: 10px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .tooltip-icon:hover .tooltip-text { display: block; }
+
+        .alert {
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+        }
+
+        .alert.success p { color: #389e0d; margin: 0; font-size: 15px; }
+        .alert.error p { color: #d32f2f; margin: 0; font-size: 15px; }
+
+        .download-link {
+            color: #389e0d;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+
+        .what-link {
+            display: inline-block;
+            margin-top: 14px;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1CA3C2;
+        }
+
+        .warning-box {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #212121;
+        }
+
+        .warning-box strong { display: block; margin-bottom: 6px; }
+
+        /* Loading spinner overlay on form */
+        .form-loading { position: relative; pointer-events: none; opacity: .7; }
+
+        /* Shop card */
+        .shop-card { text-align: left; }
+        .shop-btn {
+            display: inline-block;
+            background: linear-gradient(180deg, #1CA3C2 0%, #246574 100%);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .disclaimer { font-size: 11px; color: #777; line-height: 1.6; margin-top: 14px; }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.6);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow: auto;
+        }
+        .modal-header {
+            background: #000;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: flex-end;
+            border-radius: 12px 12px 0 0;
+        }
+        .modal-close {
+            background: none; border: none;
+            color: #fff; font-size: 22px; cursor: pointer; line-height: 1;
+        }
+        .modal img { display: block; width: 100%; }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 28px; }
+            h1 .bold { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+<div id="software-download">
+
+    <div class="card">
+        <div class="section-title">
+            <h1><span class="bold">Update the software for your</span>CarPlay / Android Auto MMI</h1>
+        </div>
+
+        <form id="checkForm" novalidate>
+            <div class="form-group">
+                <label for="version">Software Version *</label>
+                <input type="text" id="version" name="version" placeholder="Your software version*" required>
+                <div class="field-error" id="version-error">This field is required.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="mcuVersion">MCU Version (Not Required)</label>
+                <input type="text" id="mcuVersion" name="mcuVersion" placeholder="Not Required" disabled>
+            </div>
+
+            <div class="form-group">
+                <label for="hwVersion">HW Version *</label>
+                <input type="text" id="hwVersion" name="hwVersion" placeholder="Your HW version*" required>
+                <div class="field-error" id="hwVersion-error">This field is required.</div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" id="checkBtn">Check</button>
+                <span class="tooltip-icon">
+                    i
+                    <span class="tooltip-text">Enter your current software version to check if there is an update available.
+                        You can find your current software in MMI settings &gt; System &gt; System/firmware version.</span>
+                </span>
+            </div>
+
+            <div id="resultBox" class="alert" style="display:none;"></div>
+
+            <a class="what-link" id="whatLink">What is my current software?</a>
+
+            <div class="warning-box">
+                <strong>Warning!!!</strong>
+                Entering an incorrect software number and uploading it to another version of MMI will brick the MMI.<br>
+                In most cases, this is a reversible process, but impossible to perform without the assistance of our support.<br>
+                BimmerTech is not responsible for errors in software uploading by customers due to uploading the incorrect version.<br>
+                After this step, replacement under warranty cannot be considered.
+            </div>
+        </form>
+    </div>
+
+    <div class="card shop-card">
+        <a class="shop-btn" href="https://newshop.testshop1.bimmer-tech.net/" target="_blank">Go back to the shop</a>
+        <p class="disclaimer">
+            BMW and MINI are registered trademarks of Bayerische Motoren Werke AG. BimmerTech is not affiliated with
+            BMW AG in any way, and is not authorized by BMW AG to act as an official distributor or representative.
+        </p>
+    </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal">
+    <div class="modal">
+        <div class="modal-header">
+            <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <img src="https://www.bimmer-tech.net/assets/carplay/assets/images/mmi_software_version.jpg"
+             alt="How to find your MMI software version">
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var form      = document.getElementById('checkForm');
+    var checkBtn  = document.getElementById('checkBtn');
+    var resultBox = document.getElementById('resultBox');
+    var modal     = document.getElementById('modal');
+
+    document.getElementById('whatLink').addEventListener('click', function () {
+        modal.classList.add('open');
+    });
+    document.getElementById('modalClose').addEventListener('click', function () {
+        modal.classList.remove('open');
+    });
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.remove('open');
+    });
+
+    function showResult(html, isSuccess) {
+        resultBox.style.display = 'block';
+        resultBox.className = 'alert ' + (isSuccess ? 'success' : 'error');
+        resultBox.innerHTML = '<p>' + html + '</p>';
+    }
+
+    function validateForm() {
+        var ok = true;
+        ['version', 'hwVersion'].forEach(function (name) {
+            var input = document.getElementById(name);
+            var err   = document.getElementById(name + '-error');
+            if (!input.value.trim()) {
+                err.style.display = 'block';
+                ok = false;
+            } else {
+                err.style.display = 'none';
+            }
+        });
+        return ok;
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!validateForm()) return;
+
+        checkBtn.disabled = true;
+        checkBtn.textContent = 'Checking…';
+        resultBox.style.display = 'none';
+
+        var body = new URLSearchParams();
+        body.append('version',    document.getElementById('version').value.trim());
+        body.append('mcuVersion', '');
+        body.append('hwVersion',  document.getElementById('hwVersion').value.trim());
+
+        fetch('/api2/carplay/software/version', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: body.toString()
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.versionExist) {
+                var html = escapeHtml(data.msg);
+                if (data.st) {
+                    html += ' <a href="' + escapeAttr(data.st) + '" target="_blank" class="download-link">ST Version</a>';
+                }
+                if (data.gd) {
+                    html += ' <a href="' + escapeAttr(data.gd) + '" target="_blank" class="download-link">GD Version</a>';
+                }
+                showResult(html, true);
+            } else {
+                showResult(escapeHtml(data.msg || 'Something went wrong. Please try again.'), false);
+            }
+        })
+        .catch(function () {
+            showResult('Failed to fetch software details. Please try again.', false);
+        })
+        .finally(function () {
+            checkBtn.disabled = false;
+            checkBtn.textContent = 'Check';
+        });
+    });
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function escapeAttr(str) {
+        return String(str).replace(/"/g,'&quot;');
+    }
+}());
+</script>
+</body>
+</html>

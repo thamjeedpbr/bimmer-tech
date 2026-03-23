@@ -1,0 +1,86 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block main %}
+<div style="padding: 2rem 2.5rem; max-width: 900px;">
+
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem; letter-spacing: -0.3px;">
+            Firmware Version Manager
+        </h2>
+        <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6;">
+            Manage CarPlay / Android Auto MMI firmware versions. Add new releases, update download links, and control which version customers see as "up to date".
+        </p>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem 1.5rem;">
+            <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 0.5rem;">
+                Total Entries
+            </div>
+            <div style="font-size: 2rem; font-weight: 700; color: #0f172a; letter-spacing: -0.5px;">{{ totalCount }}</div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">Firmware versions in database</div>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem 1.5rem;">
+            <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 0.5rem;">
+                Standard Variants
+            </div>
+            <div style="font-size: 2rem; font-weight: 700; color: #0f172a; letter-spacing: -0.5px;">CIC · NBT · EVO</div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">CPAA_* HW pattern</div>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem 1.5rem;">
+            <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 0.5rem;">
+                LCI Variants
+            </div>
+            <div style="font-size: 2rem; font-weight: 700; color: #0f172a; letter-spacing: -0.5px;">CIC · NBT · EVO</div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">B_C_* / B_N_G_* / B_E_G_* HW</div>
+        </div>
+
+    </div>
+
+    <!-- Quick actions -->
+    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem;">
+        <h3 style="font-size: 0.95rem; font-weight: 600; color: #0f172a; margin-bottom: 1rem;">Quick Actions</h3>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="{{ ea_url().setController('App\\Controller\\Admin\\SoftwareVersionCrudController').setAction('index').generateUrl() }}"
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; background: linear-gradient(135deg, #1CA3C2, #246574); color: #fff; border-radius: 7px; font-size: 13px; font-weight: 600; text-decoration: none; letter-spacing: 0.01em;">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2v1a1 1 0 102 0V3h4v1a1 1 0 102 0V3a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+                View All Versions
+            </a>
+            <a href="{{ ea_url().setController('App\\Controller\\Admin\\SoftwareVersionCrudController').setAction('new').generateUrl() }}"
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; border-radius: 7px; font-size: 13px; font-weight: 600; text-decoration: none;">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                Add New Version
+            </a>
+            <a href="/carplay/software-download" target="_blank"
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 13px; font-weight: 600; text-decoration: none;">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"/><path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/></svg>
+                Preview Customer Page
+            </a>
+            <a href="{{ path('admin_export_json') }}" download="softwareversions.json"
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; border-radius: 7px; font-size: 13px; font-weight: 600; text-decoration: none;">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                Export softwareversions.json
+            </a>
+        </div>
+    </div>
+
+    <!-- Tips -->
+    <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 1.25rem 1.5rem;">
+        <div style="font-size: 0.85rem; font-weight: 600; color: #92400e; margin-bottom: 0.6rem;">Tips for managing firmware versions</div>
+        <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.83rem; color: #78350f; line-height: 2;">
+            <li>Variant names starting with <strong>LCI</strong> (e.g. <em>LCI MMI Prime CIC</em>) are matched only to LCI hardware devices.</li>
+            <li>Only one entry per variant should have <strong>Is Latest Version</strong> checked — uncheck the previous one when adding a new release.</li>
+            <li><strong>System Version Alt</strong> is auto-filled from the Software Version field — only change it manually if needed.</li>
+            <li>Leave ST or GD link empty if that chip type does not apply to the variant.</li>
+            <li><strong>Customer HW Version format:</strong> <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">CPAA_YYYY.MM.DD</code> (ST), <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">CPAA_G_YYYY.MM.DD</code> (GD), <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">B_C_YYYY.MM.DD</code> / <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">B_N_G_YYYY.MM.DD</code> / <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">B_E_G_YYYY.MM.DD</code> (LCI).</li>
+        </ul>
+    </div>
+
+</div>
+{% endblock %}
